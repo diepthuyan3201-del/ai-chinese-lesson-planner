@@ -120,9 +120,11 @@ def _sidebar():
             "4. 檢查內容後複製或下載"
         )
         st.divider()
-        with st.expander("🔑 使用自己的 Gemini API Key（選填）"):
-            st.text_input("API Key", type="password", key="user_api_key")
-            st.caption("若出現「額度已滿」，可貼上自己的金鑰。只存在本次瀏覽，不會被儲存。")
+        # 平常隱藏；只有在沒有設定金鑰或額度用完時才出現
+        if st.session_state.get("quota_hit") or not _secret("GEMINI_API_KEY"):
+            with st.expander("🔑 使用自己的 Gemini API Key（選填）", expanded=True):
+                st.text_input("API Key", type="password", key="user_api_key")
+                st.caption("系統額度暫時用完時，可貼上自己的金鑰繼續使用。只存在本次瀏覽，不會被儲存。")
         st.caption("內容由 AI 協助生成，使用前請教師再次確認。")
 
 
@@ -193,6 +195,7 @@ def _require_key():
 def show_error(e):
     m = str(e)
     if "429" in m or "RESOURCE_EXHAUSTED" in m or "quota" in m.lower():
+        st.session_state["quota_hit"] = True
         st.error("目前 AI 使用量已達上限（免費額度）。請等一分鐘再試，或在左側欄貼上自己的 Gemini API Key。")
     elif "API_KEY_INVALID" in m or "API key not valid" in m or "PERMISSION_DENIED" in m:
         st.error("API Key 無效或沒有權限，請檢查設定。")
