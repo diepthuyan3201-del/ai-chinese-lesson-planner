@@ -6,14 +6,14 @@
 
 | 編號 | 工具 | 類別 | 連結 |
 | --- | --- | --- | --- |
-| 01 | 生詞簡報提示詞生成器 | 基礎 | （待填） |
-| 02 | 語法點簡報提示詞生成器 | 基礎 | （待填） |
-| 03 | 生詞示意圖／影片生成器 | 基礎 | （待填） |
-| 04 | 教材比對資料庫 | 基礎 | （待填） |
-| 05 | Information Gap 工作單生成器 | 基礎 | （待填） |
-| 06 | AI 華語口說陪練 | 創意 | （待填） |
-| 07 | AI 漢字學習助手 | 創意 | （待填） |
-| 08 | AI 閱讀理解測驗生成器 | 創意 | （待填） |
+| 01 | 生詞簡報提示詞生成器 | 基礎 | [開啟](https://hy-vocab.streamlit.app/) |
+| 02 | 語法點簡報提示詞生成器 | 基礎 | [開啟](https://hy-grammar.streamlit.app/) |
+| 03 | 生詞示意圖／影片生成器 | 基礎 | [開啟](https://hy-visual.streamlit.app/) |
+| 04 | 教材比對資料庫 | 基礎 | [開啟](https://hy-database.streamlit.app/) |
+| 05 | Information Gap 工作單生成器 | 基礎 | [開啟](https://hy-infogap.streamlit.app/) |
+| 06 | AI 華語口說陪練 | 創意 | [開啟](https://hy-speaking.streamlit.app/) |
+| 07 | AI 漢字學習助手 | 創意 | [開啟](https://hy-hanzi.streamlit.app/) |
+| 08 | AI 閱讀理解測驗生成器 | 創意 | [開啟](https://hy-reading.streamlit.app/) |
 
 ## 使用方式
 
