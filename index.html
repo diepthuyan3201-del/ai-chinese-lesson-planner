@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 華語教學備課助手｜AI Chinese Lesson Planner</title>
+<meta name="description" content="AI 華語教學備課助手：整合八個華語教學備課工具，協助教師快速製作生詞、語法簡報、學習單與測驗。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231d4ed8'/><text x='50' y='70' font-size='58' text-anchor='middle' fill='white' font-family='serif'>華</text></svg>">
+<style>
+  :root{
+    --blue:#1d4ed8; --blue-dark:#1e3a8a; --blue-soft:#e8efff; --sky:#f4f8ff;
+    --teal:#0f766e; --teal-soft:#e3f5f2;
+    --ink:#0f172a; --muted:#55627a; --line:#dbe3f0; --white:#fff;
+    --radius:16px; --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(29,78,216,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:var(--sky);line-height:1.65}
+  a{color:inherit}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700}
+  .logo{width:38px;height:38px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font-family:serif;font-size:22px}
+  .brand small{display:block;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.04em}
+  .nav ul{display:flex;gap:6px;list-style:none}
+  .nav ul a{text-decoration:none;padding:8px 12px;border-radius:8px;font-size:15px;color:var(--muted)}
+  .nav ul a:hover{background:var(--blue-soft);color:var(--blue)}
+
+  /* Hero */
+  .hero{background:linear-gradient(135deg,var(--blue-dark),var(--blue));color:#fff;padding:64px 0 88px}
+  .hero h1{font-size:clamp(30px,5vw,46px);line-height:1.25;letter-spacing:.02em}
+  .hero .en{opacity:.8;font-size:15px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+  .hero p.lead{font-size:18px;opacity:.92;margin-top:14px;max-width:640px}
+  .stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+  .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 16px;min-width:120px}
+  .stat b{font-size:24px;display:block;line-height:1.2}
+  .stat span{font-size:13px;opacity:.85}
+
+  /* Search */
+  .toolbar{margin-top:-34px;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .search{flex:1 1 280px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 12px}
+  .search input{border:0;outline:0;font:inherit;font-size:16px;padding:11px 0;width:100%;background:transparent}
+  .search:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .filters button{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;color:var(--muted);padding:9px 14px;border-radius:999px;cursor:pointer}
+  .filters button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+  /* Sections */
+  section{padding:48px 0 8px}
+  .sec-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  .sec-head h2{font-size:24px}
+  .sec-head p{color:var(--muted);font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+
+  /* Card */
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:10px;transition:transform .15s,box-shadow .15s}
+  .card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .card-top{display:flex;align-items:center;gap:12px}
+  .num{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:15px;background:var(--blue-soft);color:var(--blue)}
+  .card.creative .num{background:var(--teal-soft);color:var(--teal)}
+  .card h3{font-size:18px;line-height:1.35}
+  .card .sub{font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+  .desc{font-size:14.5px;color:#334155}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:12px;padding:3px 9px;border-radius:999px;background:#f1f5f9;color:#475569}
+  details{border-top:1px dashed var(--line);padding-top:10px;font-size:14px}
+  summary{cursor:pointer;color:var(--blue);font-weight:600;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸ ";}
+  details[open] summary::before{content:"▾ ";}
+  .demo{margin-top:8px;display:grid;gap:8px}
+  .demo div{background:var(--sky);border-radius:10px;padding:10px 12px}
+  .demo b{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:2px}
+  .card-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px}
+  .status{font-size:12.5px;display:flex;align-items:center;gap:6px;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:#94a3b8}
+  .status.on .dot{background:#16a34a}
+  .open{font:inherit;font-size:14.5px;font-weight:600;text-decoration:none;background:var(--blue);color:#fff;padding:9px 16px;border-radius:10px;border:0}
+  .card.creative .open{background:var(--teal)}
+  .open.disabled{background:#cbd5e1;pointer-events:none}
+  .empty{display:none;text-align:center;color:var(--muted);padding:32px;background:#fff;border-radius:var(--radius);border:1px dashed var(--line)}
+
+  /* Flow + About */
+  .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+  .step b{color:var(--blue);font-size:13px;letter-spacing:.06em}
+  .step h4{font-size:16px;margin:4px 0}
+  .step p{font-size:13.5px;color:var(--muted)}
+  .about{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .box{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .box h3{font-size:17px;margin-bottom:8px}
+  .box ul{padding-left:18px;font-size:14.5px;color:#334155}
+  .box li{margin:4px 0}
+
+  footer{margin-top:56px;background:var(--ink);color:#cbd5e1;padding:28px 0;font-size:14px}
+  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+  footer a{color:#93c5fd}
+
+  @media (max-width:640px){
+    .nav ul{display:none}
+    .hero{padding:44px 0 76px}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <span class="logo">華</span>
+      <span>AI 華語教學備課助手<small>AI CHINESE LESSON PLANNER</small></span>
+    </a>
+    <ul>
+      <li><a href="#basic">基礎工具</a></li>
+      <li><a href="#creative">創意工具</a></li>
+      <li><a href="#guide">使用說明</a></li>
+      <li><a href="#about">關於系統</a></li>
+    </ul>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div class="wrap">
+    <div class="en">AI Chinese Lesson Planner</div>
+    <h1>AI 華語教學備課助手</h1>
+    <p class="lead">讓華語教學準備更簡單、更有效率。從生詞、語法簡報到溝通活動與閱讀測驗，一站完成備課。</p>
+    <div class="stats">
+      <div class="stat"><b>5</b><span>基礎備課工具</span></div>
+      <div class="stat"><b>3</b><span>創意學習工具</span></div>
+      <div class="stat"><b>8</b><span>獨立應用程式</span></div>
+      <div class="stat"><b>A1–B2</b><span>對應 TOCFL 等級</span></div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="toolbar" role="search">
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#55627a" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="搜尋工具：生詞、語法、漢字、閱讀…" aria-label="搜尋工具">
+    </label>
+    <div class="filters" id="filters">
+      <button class="active" data-f="all">全部</button>
+      <button data-f="basic">基礎工具</button>
+      <button data-f="creative">創意工具</button>
+    </div>
+  </div>
+
+  <section id="basic" data-cat="basic">
+    <div class="sec-head">
+      <h2>基礎備課工具</h2>
+      <p>依課堂所學設計：簡報、圖像、教材比對與溝通活動</p>
+    </div>
+    <div class="grid" id="grid-basic"></div>
+  </section>
+
+  <section id="creative" data-cat="creative">
+    <div class="sec-head">
+      <h2>創意學習工具</h2>
+      <p>針對第二語言學習者的口說、漢字與閱讀困難</p>
+    </div>
+    <div class="grid" id="grid-creative"></div>
+  </section>
+
+  <p class="empty" id="empty">找不到符合的工具，請換個關鍵字試試。</p>
+
+  <section id="guide">
+    <div class="sec-head"><h2>使用說明</h2><p>每個工具都依照相同的五個步驟操作</p></div>
+    <div class="flow">
+      <div class="step"><b>STEP 1</b><h4>輸入資料</h4><p>輸入生詞、語法點、主題或課文。</p></div>
+      <div class="step"><b>STEP 2</b><h4>選擇條件</h4><p>選擇 TOCFL 等級、數量與說明語言。</p></div>
+      <div class="step"><b>STEP 3</b><h4>AI 生成</h4><p>系統依華語教學原則產生內容。</p></div>
+      <div class="step"><b>STEP 4</b><h4>檢視結果</h4><p>確認拼音、例句與難度是否合適。</p></div>
+      <div class="step"><b>STEP 5</b><h4>複製／下載</h4><p>複製提示詞或下載學習單，直接用於課堂。</p></div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="sec-head"><h2>關於系統</h2></div>
+    <div class="about">
+      <div class="box">
+        <h3>設計理念</h3>
+        <ul>
+          <li>以華語教學專業為核心：繁體字、漢語拼音、TOCFL 分級。</li>
+          <li>每個工具都有明確的輸入與輸出，可直接用於課堂。</li>
+          <li>縮短教師備課時間，把時間留給教學設計。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>解決的學習困難</h3>
+        <ul>
+          <li>不敢開口說 → AI 華語口說陪練</li>
+          <li>漢字難記難寫 → AI 漢字學習助手</li>
+          <li>看不懂文章 → AI 閱讀理解測驗生成器</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>參考資源</h3>
+        <ul>
+          <li><a href="https://coct.naer.edu.tw/" target="_blank" rel="noopener">國家教育研究院 華語文語料庫與標準</a></li>
+          <li><a href="https://tocfl.edu.tw/" target="_blank" rel="noopener">華語文能力測驗 TOCFL</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>AI 華語教學備課助手 · 教學科技整合平台</span>
+    <span>內容由 AI 協助生成，使用前請教師再次確認。</span>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   在這裡填入每個工具的網址（Streamlit Cloud 或 GitHub Pages）。
+   url 留空 "" 時，卡片會顯示「建置中」。
+   ============================================================ */
+const TOOLS = [
+  { id:"01", cat:"basic", name:"生詞簡報提示詞生成器", sub:"Vocabulary Slide Prompt Generator",
+    desc:"輸入主題與等級，生成包含生詞、拼音、越南文意思、例句與圖片建議的簡報製作提示詞。",
+    tags:["生詞","簡報","TOCFL"], input:"主題：餐廳｜程度：A2｜數量：10", output:"10 個生詞表＋完整的簡報製作提示詞",
+    url:"" },
+  { id:"02", cat:"basic", name:"語法點簡報提示詞生成器", sub:"Grammar Slide Prompt Generator",
+    desc:"輸入語法點，生成結構說明、句型公式、正誤例句與練習題的簡報提示詞。",
+    tags:["語法","簡報","句型"], input:"語法點：把字句｜程度：B1｜例句：6", output:"句型公式、正誤對照、練習題與簡報提示詞",
+    url:"" },
+  { id:"03", cat:"basic", name:"生詞示意圖／影片生成器", sub:"Vocabulary Visual Generator",
+    desc:"分析生詞是否適合以圖像或影片呈現，並生成符合學習者程度的圖像與影片提示詞。",
+    tags:["生詞","圖像","影片"], input:"生詞：下雨｜例句：外面下雨了。", output:"意義分析＋圖像提示詞＋影片提示詞",
+    url:"" },
+  { id:"04", cat:"basic", name:"教材比對資料庫", sub:"Teaching Material Comparison",
+    desc:"查詢生詞或語法點的 TOCFL 等級與出處，並連結國教院官方資源進行比對。",
+    tags:["教材","等級","國教院"], input:"查詢：聰明", output:"等級、詞性、教材出處與官方連結",
+    url:"" },
+  { id:"05", cat:"basic", name:"Information Gap 工作單生成器", sub:"Information Gap Worksheet",
+    desc:"自動生成 A、B 兩份資訊不對等的學習單，學生需透過問答交換資訊完成任務。",
+    tags:["溝通活動","學習單","雙人"], input:"主題：週末活動｜程度：A2｜題數：6", output:"學習單 A／B、問句提示、教師答案與活動流程",
+    url:"" },
+  { id:"06", cat:"creative", name:"AI 華語口說陪練", sub:"AI Speaking Practice",
+    desc:"選擇生活情境，AI 以中文提問，學習者回答後立即獲得語法與用詞修正及示範回答。",
+    tags:["口說","情境","即時回饋"], input:"情境：在餐廳點餐｜程度：A2", output:"情境對話、錯誤修正與符合程度的示範句",
+    url:"" },
+  { id:"07", cat:"creative", name:"AI 漢字學習助手", sub:"AI Hanzi Learning Assistant",
+    desc:"拆解漢字部件與部首，說明構字原理，提供漢越音、常用詞與辨認練習。",
+    tags:["漢字","部首","漢越音"], input:"漢字：明", output:"日＋月｜míng｜minh｜明天、明白、聰明＋練習題",
+    url:"" },
+  { id:"08", cat:"creative", name:"AI 閱讀理解測驗生成器", sub:"AI Reading Quiz Generator",
+    desc:"依主題與 TOCFL 等級生成短文，並附選擇題、是非題、答案與解析。",
+    tags:["閱讀","測驗","分級"], input:"主題：搭捷運｜程度：A2", output:"分級短文＋5 題選擇題＋3 題是非題＋解析",
+    url:"" }
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function card(t){
+  const ready = t.url.trim() !== "";
+  return `
+  <article class="card ${t.cat}" data-cat="${t.cat}" data-text="${esc((t.name+t.sub+t.desc+t.tags.join(' ')).toLowerCase())}">
+    <div class="card-top">
+      <div class="num">${t.id}</div>
+      <div><h3>${esc(t.name)}</h3><div class="sub">${esc(t.sub)}</div></div>
+    </div>
+    <p class="desc">${esc(t.desc)}</p>
+    <div class="tags">${t.tags.map(g=>`<span class="tag">${esc(g)}</span>`).join("")}</div>
+    <details>
+      <summary>查看輸入與輸出範例</summary>
+      <div class="demo">
+        <div><b>輸入範例</b>${esc(t.input)}</div>
+        <div><b>輸出結果</b>${esc(t.output)}</div>
+      </div>
+    </details>
+    <div class="card-foot">
+      <span class="status ${ready?'on':''}"><span class="dot"></span>${ready?'可使用':'建置中'}</span>
+      <a class="open ${ready?'':'disabled'}" href="${ready?esc(t.url):'#'}" target="_blank" rel="noopener">開啟工具 →</a>
+    </div>
+  </article>`;
+}
+
+document.getElementById("grid-basic").innerHTML = TOOLS.filter(t=>t.cat==="basic").map(card).join("");
+document.getElementById("grid-creative").innerHTML = TOOLS.filter(t=>t.cat==="creative").map(card).join("");
+
+let filter = "all";
+function apply(){
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll(".card").forEach(c=>{
+    const ok = (filter==="all" || c.dataset.cat===filter) && (!q || c.dataset.text.includes(q));
+    c.style.display = ok ? "" : "none";
+    if(ok) shown++;
+  });
+  document.querySelectorAll("section[data-cat]").forEach(s=>{
+    const any = [...s.querySelectorAll(".card")].some(c=>c.style.display!=="none");
+    s.style.display = any ? "" : "none";
+  });
+  document.getElementById("empty").style.display = shown ? "none" : "block";
+}
+document.getElementById("q").addEventListener("input", apply);
+document.getElementById("filters").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  document.querySelectorAll("#filters button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); filter = b.dataset.f; apply();
+});
+</script>
+</body>
+</html>
