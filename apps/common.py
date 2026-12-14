@@ -111,7 +111,12 @@ def _sidebar():
     with st.sidebar:
         home = _secret("HOME_URL")
         if home:
-            st.link_button("← 回到首頁", home)
+            # target="_top"：在同一個分頁開啟，Zalo / Messenger 內建瀏覽器也能返回
+            st.markdown(
+                f'<a href="{home}" target="_top" style="display:inline-block;padding:8px 14px;border:1px solid #cbd5e1;'
+                f'border-radius:10px;background:#fff;color:#1d4ed8;text-decoration:none;font-weight:600">← 回到首頁</a>',
+                unsafe_allow_html=True,
+            )
         st.markdown("### 使用步驟")
         st.markdown(
             "1. 輸入資料，或按 **📝 載入範例**\n"
